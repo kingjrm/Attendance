@@ -395,12 +395,11 @@ th {
 }
 
 .form-group.lock input {
-    padding-right: 3.5rem;
-}
+    padding-right: 3.5rem;    position: relative;}
 
 .toggle-password {
     position: absolute;
-    right: 1rem;
+    right: 0.5rem;
     top: 50%;
     transform: translateY(-50%);
     background: none;
@@ -412,6 +411,7 @@ th {
     justify-content: center;
     width: 1.5rem;
     height: 1.5rem;
+    transition: none;
 }
 
 .form-group.school select {
@@ -443,16 +443,17 @@ th {
 }
 
 .checkmark {
-    height: 24px;
-    width: 24px;
-    background-color: #f9fafb;
-    border: 2px solid #e5e7eb;
+    height: 32px;
+    width: 32px;
+    background-color: white;
+    border: 2px solid #000;
     border-radius: 4px;
     margin-right: 1rem;
     margin-top: 0.1rem;
     flex-shrink: 0;
     position: relative;
     transition: all 0.2s;
+    z-index: 1;
 }
 
 .checkbox-label input:checked ~ .checkmark {
@@ -464,11 +465,11 @@ th {
     content: "";
     position: absolute;
     display: none;
-    left: 7px;
-    top: 3px;
-    width: 6px;
-    height: 12px;
-    border: solid white;
+    left: 9px;
+    top: 5px;
+    width: 8px;
+    height: 16px;
+    border: solid #000;
     border-width: 0 3px 3px 0;
     transform: rotate(45deg);
 }

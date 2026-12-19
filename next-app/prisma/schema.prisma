@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum StudentStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  ABSENT
+}
+
+enum AttendanceMethod {
+  QR
+  MANUAL
+  SYSTEM
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  name      String   @default("Administrator")
+  password  String
+  role      String   @default("admin")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model ClassRoom {
+  id        Int                @id @default(autoincrement())
+  name      String             @unique
+  createdAt DateTime           @default(now()) @map("created_at")
+  sections  Section[]
+  subjects  Subject[]
+  students  Student[]
+  windows   AttendanceWindow[]
+
+  @@map("classes")
+}
+
+model Section {
+  id        Int                @id @default(autoincrement())
+  name      String
+  classId   Int                @map("class_id")
+  class     ClassRoom          @relation(fields: [classId], references: [id], onDelete: Cascade)
+  students  Student[]
+  windows   AttendanceWindow[]
+  createdAt DateTime           @default(now()) @map("created_at")
+
+  @@unique([name, classId])
+  @@map("sections")
+}
+
+model Subject {
+  id         Int          @id @default(autoincrement())
+  name       String
+  code       String?
+  classId    Int          @map("class_id")
+  class      ClassRoom    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  attendance Attendance[]
+  createdAt  DateTime     @default(now()) @map("created_at")
+
+  @@unique([name, classId])
+  @@map("subjects")
+}
+
+model Student {
+  id         Int           @id @default(autoincrement())
+  studentId  String        @unique @map("student_id")
+  name       String
+  email      String        @unique
+  password   String
+  classId    Int?          @map("class_id")
+  sectionId  Int?          @map("section_id")
+  class      ClassRoom?    @relation(fields: [classId], references: [id], onDelete: SetNull)
+  section    Section?      @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  qrCode     String        @unique @map("qr_code")
+  status     StudentStatus @default(PENDING)
+  attendance Attendance[]
+  createdAt  DateTime      @default(now()) @map("created_at")
+  updatedAt  DateTime      @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([classId, sectionId])
+  @@map("students")
+}
+
+model AttendanceWindow {
+  id           Int       @id @default(autoincrement())
+  classId      Int       @map("class_id")
+  sectionId    Int       @map("section_id")
+  class        ClassRoom @relation(fields: [classId], references: [id], onDelete: Cascade)
+  section      Section   @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  presentStart String    @map("present_start") // HH:mm
+  presentEnd   String    @map("present_end")   // HH:mm
+  lateStart    String    @map("late_start")    // HH:mm
+  lateEnd      String    @map("late_end")      // HH:mm
+  absentAfter  String    @map("absent_after")  // HH:mm
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@unique([classId, sectionId])
+  @@map("attendance_windows")
+}
+
+model Attendance {
+  id        Int              @id @default(autoincrement())
+  studentId Int              @map("student_id")
+  subjectId Int?             @map("subject_id")
+  student   Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject   Subject?         @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  date      String           @db.VarChar(10) // YYYY-MM-DD in APP_TIMEZONE
+  timeIn    String?          @map("time_in") @db.VarChar(8) // HH:mm:ss
+  status    AttendanceStatus
+  method    AttendanceMethod @default(QR)
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  @@unique([studentId, date])
+  @@index([date])
+  @@index([status])
+  @@map("attendance")
+}
